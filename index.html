@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f1e7">
+    <title>Potato Pantry</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="pantry">
+      <header class="page-header">
+        <p class="eyebrow">A little harvest at home</p>
+        <h1>Potato Pantry</h1>
+        <p class="tagline">Keep track of the potatoes you love.</p>
+      </header>
+
+      <section class="card" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add a potato</h2>
+        <form id="potato-form" novalidate>
+          <div class="field">
+            <label for="potato-name">Variety name</label>
+            <input id="potato-name" name="name" type="text" autocomplete="off" aria-describedby="name-error">
+            <p id="name-error" class="error" role="alert" hidden>Please enter a potato variety name.</p>
+          </div>
+          <div class="field">
+            <label for="potato-quantity">Quantity</label>
+            <input id="potato-quantity" name="quantity" type="number" min="1" value="1">
+          </div>
+          <label class="favorite-option" for="potato-favorite">
+            <input id="potato-favorite" name="favorite" type="checkbox">
+            <span>Mark as a favorite</span>
+          </label>
+          <button type="submit">Add potato</button>
+        </form>
+      </section>
+
+      <section class="collection" aria-labelledby="collection-heading">
+        <div class="collection-heading">
+          <h2 id="collection-heading">In your pantry</h2>
+          <span class="collection-note">Your growing collection</span>
+        </div>
+        <p id="empty-state" class="empty-state">Your pantry is empty for now. Add your first potato above.</p>
+        <ul id="potato-list" class="potato-list" aria-live="polite"></ul>
+      </section>
+    </main>
+
+    <script>
+      const form = document.querySelector("#potato-form");
+      const nameInput = document.querySelector("#potato-name");
+      const quantityInput = document.querySelector("#potato-quantity");
+      const favoriteInput = document.querySelector("#potato-favorite");
+      const nameError = document.querySelector("#name-error");
+      const potatoList = document.querySelector("#potato-list");
+      const emptyState = document.querySelector("#empty-state");
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = nameInput.value.trim();
+
+        if (!name) {
+          nameError.hidden = false;
+          nameInput.setAttribute("aria-invalid", "true");
+          nameInput.focus();
+          return;
+        }
+
+        nameError.hidden = true;
+        nameInput.removeAttribute("aria-invalid");
+
+        const item = document.createElement("li");
+        item.className = "potato-item";
+
+        const variety = document.createElement("span");
+        variety.className = "variety-name";
+        variety.textContent = name;
+
+        const details = document.createElement("span");
+        details.className = "variety-details";
+        const quantity = Math.max(1, Number.parseInt(quantityInput.value, 10) || 1);
+        details.textContent = `${quantity} ${quantity === 1 ? "potato" : "potatoes"}${favoriteInput.checked ? " · Favorite" : ""}`;
+
+        item.append(variety, details);
+        potatoList.append(item);
+        emptyState.hidden = true;
+        form.reset();
+        quantityInput.value = "1";
+        nameInput.focus();
+      });
+
+      nameInput.addEventListener("input", () => {
+        if (nameInput.value.trim()) {
+          nameError.hidden = true;
+          nameInput.removeAttribute("aria-invalid");
+        }
+      });
+    </script>
+  </body>
+</html>
